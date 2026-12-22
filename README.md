@@ -18,6 +18,9 @@ Reservei 100 mCPU e 128 MiB por réplica do Flask, com limites de 500 mCPU e 384
 
 ## Execução local
 Usei Docker com contêineres Linux AMD64, K3D, kubectl e PowerShell 7. Para reproduzir a instalação, é preciso ter as portas 6550 e 8093 livres e executar os comandos abaixo na raiz do repositório, em uma nova sessão do PowerShell. Os comandos criam o cluster e isolam a configuração do kubectl nessa sessão.
+
+(No Bash, com `mktemp`, as duas linhas de configuração do kubectl ficam `export KUBECONFIG="$(mktemp)"` e `k3d kubeconfig get guess-hub > "$KUBECONFIG"`, nessa ordem.)
+
 ```powershell
 k3d cluster create guess-hub --api-port 127.0.0.1:6550 --kubeconfig-update-default=false --kubeconfig-switch-context=false --wait
 $env:KUBECONFIG = [IO.Path]::GetTempFileName()
@@ -27,6 +30,9 @@ kubectl get nodes
 Publiquei as imagens do [*frontend*](https://hub.docker.com/r/danzyncfc/guess-game-frontend/tags) e do [*backend*](https://hub.docker.com/r/danzyncfc/guess-game-backend/tags) no Docker Hub com a etiqueta `2.0.0`. Em um cluster K3s novo, criado pelo K3D, o Kubernetes baixou as imagens diretamente do Docker Hub, sem compilação ou importação local.
 
 Gerei a senha uma única vez por instalação. Configurei o banco e a aplicação para ler o mesmo *Secret*.
+
+(No Bash, usei `kubectl create secret generic game-db --from-literal=password="$(openssl rand -hex 16 | tr -d '\r\n')"` para gerar a senha com o OpenSSL.)
+
 ```powershell
 kubectl create secret generic game-db --from-literal=password=$([guid]::NewGuid().ToString('N'))
 kubectl apply -f k8s/game.yaml
@@ -44,6 +50,8 @@ Preparei o [Chart](k8s/guess-game) com os mesmos componentes de [k8s/game.yaml](
 
 Para instalar pelo Helm no mesmo cluster, os comandos abaixo usam um *namespace* separado, com senha e volume próprios. A porta 8094 permite testar essa instalação sem interromper o acesso à primeira.
 
+(No Bash, o comando para criar o *Secret* nessa instalação é `kubectl -n guess-helm create secret generic game-db --from-literal=password="$(openssl rand -hex 16 | tr -d '\r\n')"`.)
+
 ```powershell
 helm lint --strict k8s/guess-game
 kubectl create namespace guess-helm
@@ -58,6 +66,8 @@ Para repetir o teste de escalabilidade nessa instalação, basta acrescentar `-n
 ## Escalabilidade
 
 Aguarde o HPA apresentar uma leitura de CPU e execute a carga por 60 segundos. Acompanhe a coluna *REPLICAS* até retornar a duas e encerre a observação com Ctrl+C.
+
+(No Bash, o código Python fica entre aspas simples. A primeira linha do `kubectl run` termina em `python -c '` e a linha após `print(...)` contém apenas `'`. O código entre elas permanece igual.)
 
 ```powershell
 kubectl top pods
