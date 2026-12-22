@@ -1,0 +1,43 @@
+---
+config:
+  theme: base
+  fontFamily: Arial, sans-serif
+  themeVariables:
+    fontSize: "18px"
+    lineColor: "#475569"
+    edgeLabelBackground: "#ffffff"
+    primaryTextColor: "#102a43"
+  flowchart:
+    htmlLabels: false
+    curve: basis
+    nodeSpacing: 38
+    rankSpacing: 45
+    padding: 16
+    diagramPadding: 24
+---
+flowchart LR
+    browser("Navegador<br/>127.0.0.1:8093")
+    subgraph cluster["K3s no K3D"]
+        web("React e NGINX<br/>Service frontend:80")
+        api("Flask<br/>Service backend:5000<br/>2 a 5 réplicas")
+        db[("PostgreSQL<br/>Service db:5432")]
+        disk("Volume persistente<br/>1 GiB")
+        subgraph scaling["Escalabilidade"]
+            metrics("Metrics Server") -. CPU .-> hpa("HPA · alvo de 60%")
+        end
+    end
+    browser -->|port-forward| web
+    web -->|/api/| api
+    api --> db
+    db --- disk
+    hpa -. réplicas .-> api
+    classDef client fill:#183153,color:#ffffff,stroke:#183153
+    classDef app fill:#dbeafe,color:#153e75,stroke:#3976b8,stroke-width:1.6px
+    classDef data fill:#ccfbef,color:#11564e,stroke:#148576,stroke-width:1.6px
+    classDef control fill:#fff1d5,color:#713f12,stroke:#c4801d,stroke-width:1.6px
+    class browser client
+    class web,api app
+    class db,disk data
+    class metrics,hpa control
+    style cluster fill:#f4f7fb,stroke:#a8bdd4,color:#183153
+    style scaling fill:#fffaf0,stroke:#e3b966,color:#713f12

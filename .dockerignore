@@ -1,0 +1,7 @@
+.git
+.idea
+**/node_modules
+**/build
+**/__pycache__
+.env
+.env.*

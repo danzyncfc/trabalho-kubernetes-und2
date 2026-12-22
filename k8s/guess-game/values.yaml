@@ -1,0 +1,12 @@
+images:
+  frontend: danzyncfc/guess-game-frontend:2.0.0
+  backend: danzyncfc/guess-game-backend:2.0.0
+  postgres: postgres:16
+database:
+  existingSecret: game-db
+  storage: 1Gi
+autoscaling:
+  minReplicas: 2
+  maxReplicas: 5
+  targetCPU: 60
+  stabilizationSeconds: 45
