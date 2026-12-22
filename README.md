@@ -65,7 +65,11 @@ Para repetir o teste de escalabilidade nessa instalação, basta acrescentar `-n
 
 ## Escalabilidade
 
-Aguarde o HPA apresentar uma leitura de CPU e execute a carga por 60 segundos. Acompanhe a coluna *REPLICAS* até retornar a duas e encerre a observação com Ctrl+C.
+Para verificar se o HPA ajustava automaticamente a quantidade de réplicas do *backend* conforme a demanda, simulei uma carga de requisições durante 60 segundos.
+
+Antes de iniciar o teste, aguardei a primeira leitura de CPU pelo HPA. Assim, pude acompanhar o comportamento da aplicação em repouso, durante o aumento da demanda e após o encerramento da carga.
+
+Para reproduzir o teste, os comandos abaixo permitem consultar as métricas, gerar a carga e acompanhar, na coluna *REPLICAS*, o aumento e a posterior redução da quantidade de réplicas. A observação pode ser encerrada com `Ctrl+C` após o retorno às duas réplicas iniciais.
 
 (No Bash, o código Python fica entre aspas simples. A primeira linha do `kubectl run` termina em `python -c '` e a linha após `print(...)` contém apenas `'`. O código entre elas permanece igual.)
 
